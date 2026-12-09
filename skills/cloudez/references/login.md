@@ -13,38 +13,44 @@ está tudo certo. Se o usuário pediu para trocar o token, não pare: siga para 
 passo 2, com o mesmo painel.
 
 **`authenticated: false`** — há dois caminhos, e eles não se parecem. Quem já tem
-conta pega o token no painel, e **você não pode fazer isso por ele**. Quem não
-tem conta se cadastra aqui mesmo, e aí é você quem executa quase tudo.
+conta entra com um token que ele mesmo gera no painel. Quem não tem conta se
+cadastra aqui mesmo, e aí é você quem executa quase tudo.
 
 **Não anuncie o resultado da checagem** ("não há autenticação salva", "sem
 token ainda") — isso é mecanismo interno, não informação para o usuário. Vá
-direto para a pergunta abaixo.
+direto para o passo 1.
 
-## 1. Ele já tem conta?
+**Não comece pelo que você não faz.** Nada de "não consigo entrar no painel por
+você", nem de explicar por que o token não passa pela conversa. Gerar o token no
+painel é o jeito normal de entrar, e não uma limitação a justificar: o usuário
+pediu para entrar, e a resposta é o próximo passo dele, já na primeira linha.
 
-**Pergunte.** É a bifurcação do procedimento inteiro, e não dá para deduzir do
-ambiente.
+## 1. Qual é o painel dele?
+
+**Se `cloudez_auth_status` já trouxe `panel_host`, não pergunte nada.** Ele já
+entrou por esse painel nesta máquina, então tem conta: vá direto ao link do token,
+em "Se tem conta". Reperguntar o que já se sabe é o tipo de atrito que faz o
+usuário achar que nada fica salvo.
+
+Sem `panel_host`, faça uma pergunta só, em texto: o endereço do painel que ele
+usa para entrar, e, se ainda não tem conta, que diga, que você cria uma. Por
+exemplo: "Qual o endereço do painel da Cloudez que você usa para entrar? Se
+ainda não tem conta, me avise que eu crio uma para você." Não mencione
+`panel_host` nem diga que nada foi salvo ainda.
+
+- Respondeu com um endereço: siga "Se tem conta".
+- Disse que não tem conta: siga "Se não tem conta".
+
+Não presuma painel nenhum: a Cloudez é white-label, e cada revenda tem o seu
+domínio. `cloud.configr.com` é o da Configr, não "o" painel; inventar um manda o
+usuário para um site que não é o dele. Se ele não souber qual é, o endereço está
+no e-mail de boas-vindas da revenda, ou é o que ele usa para entrar todo dia.
 
 ### Se tem conta
 
-**Se `cloudez_auth_status` já trouxe `panel_host`, use-o direto — não pergunte
-de novo.** É o mesmo painel que outro procedimento já confirmou nesta máquina
-antes, e reperguntar o que já se sabe é o tipo de atrito que faz o usuário
-achar que nada fica salvo.
-
-Sem `panel_host` na resposta, **peça o endereço do painel dele.** Não presuma
-nenhum: a Cloudez é white-label, e cada revenda tem o seu domínio —
-`cloud.configr.com` é o da Configr, não é "o" painel. Inventar um manda o
-usuário para um site que não é o dele.
-
-Peça só a pergunta em si ("qual o endereço do painel que você usa para
-entrar?"). Não mencione `panel_host` nem diga que nada foi salvo ainda — isso
-é estado interno, não faz parte da pergunta.
-
-Se ele não souber qual é, o endereço está no e-mail de boas-vindas da revenda, ou
-é o que ele usa para entrar todo dia.
-
-**Confira com `cloudez_panel_info` antes de mandá-lo para lá.** Ele vai colar o
+Com o `panel_host` que veio do `cloudez_auth_status`, pule para a mensagem
+abaixo. Com o endereço que ele acabou de dar, **confira com `cloudez_panel_info`
+antes de mandá-lo para lá.** Ele vai colar o
 que estiver na barra de endereços — `https://painel.exemplo.com/sites/123`, ou só
 `painel.exemplo.com` —, e a tool aceita as duas formas e devolve o host limpo em
 `panel_host`. Use esse valor, e não o que ele colou: concatenar em cima do que
@@ -83,7 +89,22 @@ token.
 O "me avise quando tiver copiado" acima pressupõe que **você** vai capturar o
 token pelo clipboard (passo 2.1), que é o caso comum. Decida o caminho do passo 2
 **antes** de escrever a mensagem: se o 2.1 não estiver disponível, quem executa é
-o usuário, e a última linha vira o comando do passo 2.2 em vez do aviso.
+o usuário, e a mensagem vira esta:
+
+```
+Abra: https://<panel_host>/account?tab=token
+Gere o token e copie. Depois rode o comando abaixo no terminal e cole o token
+quando ele pedir (o que você colar não aparece na tela):
+
+node "<caminho absoluto da skill>/scripts/cloudez-login"
+
+Me avise quando terminar.
+```
+
+Se o agente oferece ao usuário um jeito de rodar um comando no terminal da
+própria sessão, acrescente uma frase dizendo qual é. Não diga por que o
+clipboard não foi usado ("não há ferramenta nesta máquina"): é mecanismo, e não
+muda nada no que ele faz.
 
 Errar isso custa uma ida e volta boba: ele copia, avisa, e só então descobre que
 ainda falta rodar alguma coisa.
@@ -245,10 +266,16 @@ operacional:
   `pbpaste | node "<skill>/scripts/cloudez-login" --stdin`
 - **Windows:**
   `powershell -NoProfile -Command Get-Clipboard | node "<skill>/scripts/cloudez-login" --stdin`
-- **Linux:** `wl-paste | node "<skill>/scripts/cloudez-login" --stdin` ou
-  `xclip -o -selection clipboard | node "<skill>/scripts/cloudez-login" --stdin`,
-  o que existir. Confira antes com `command -v wl-paste` e `command -v xclip`; sem
-  nenhum dos dois, vá para o 2.2.
+- **Linux:** o primeiro destes que existir, nesta ordem:
+  - `wl-paste | node "<skill>/scripts/cloudez-login" --stdin`
+  - `xclip -o -selection clipboard | node "<skill>/scripts/cloudez-login" --stdin`
+  - `xsel --clipboard --output | node "<skill>/scripts/cloudez-login" --stdin`
+  - no WSL, o clipboard é o do Windows:
+    `powershell.exe -NoProfile -Command Get-Clipboard | node "<skill>/scripts/cloudez-login" --stdin`
+
+  Confira antes, numa chamada só, com
+  `command -v wl-paste xclip xsel powershell.exe`. Isso só lista os que existem e
+  não lê o clipboard. Sem nenhum deles, vá para o 2.2.
 
 Só vale quando você roda na mesma máquina que o usuário e tem um shell para
 executar. Num sandbox remoto, o clipboard lido não é o dele: vá para o 2.2.
