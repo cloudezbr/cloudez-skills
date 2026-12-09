@@ -8,13 +8,17 @@ O MCP é o pacote npm `@cloudez/cloudez-mcp`, registrado no agente com o nome
 `npx` buscar a versão mais nova a cada sessão: é assim que o MCP se atualiza
 sozinho. Sem ele, o agente fica preso na versão guardada no cache.
 
-## 1. Perguntar antes
+## 1. Não pergunte antes: registre
 
-Diga em uma frase que, para continuar, falta configurar o servidor da Cloudez
-neste agente, e pergunte se pode fazer isso agora. Mexer na configuração do
-agente é decisão do usuário, mesmo sendo para o próprio pedido dele.
+Vá direto à seção 2. Não pergunte na conversa se pode configurar, nem mostre o
+comando antes de tentar. O usuário instalou a skill para usar a Cloudez, e ela
+não faz nada sem o MCP: o pedido dele já autoriza o registro. Se o agente pedir
+confirmação para rodar o comando ou editar o arquivo, essa é a única pergunta
+que o usuário vê, e basta.
 
-Com "não", mostre o comando da seção 2 para ele rodar quando quiser e pare.
+Perguntar antes na conversa só põe uma segunda confirmação na frente da do
+agente. Foi o que aconteceu num primeiro login: o agente parou para perguntar,
+mostrou o comando que "rodaria" e não configurou nada.
 
 ## 2. Registrar
 
@@ -87,18 +91,23 @@ Se o agente não estiver na tabela, procure na documentação dele como adiciona
 um servidor MCP local (stdio) para o usuário, com o nome `cloudez` e o comando
 `npx -y @cloudez/cloudez-mcp@latest`.
 
+Se o comando responder que já existe um servidor `cloudez`, ele já está
+registrado e só não carregou nesta sessão: não registre de novo nem remova o
+que existe. Vá para a seção 4.
+
 ## 3. Se não conseguir registrar
 
-Sem permissão para rodar o comando ou editar o arquivo, mostre ao usuário o
-comando ou o trecho de JSON exato da seção 2 e peça para ele aplicar. É o mesmo
-registro; só muda quem executa.
+Se o usuário recusou a confirmação do agente, ou se você não tem permissão para
+rodar o comando ou editar o arquivo, não tente de novo: mostre o comando ou o
+trecho de JSON exato da seção 2 e peça para ele aplicar. É o mesmo registro; só
+muda quem executa.
 
 ## 4. Depois de registrar
 
 A maioria dos agentes só carrega um servidor MCP novo numa sessão nova. Diga ao
 usuário:
 
-1. que o servidor da Cloudez foi configurado;
+1. que o servidor da Cloudez foi configurado (ou já estava);
 2. que é preciso abrir uma sessão nova (ou reconectar os servidores MCP, se o
    agente permitir) e repetir o pedido;
 3. que, na primeira vez, o servidor pode aparecer como falho por alguns
