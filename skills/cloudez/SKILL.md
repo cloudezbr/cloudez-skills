@@ -55,8 +55,8 @@ todas.
      diga isso e oriente reconectar o servidor pelo agente ou abrir uma sessão
      nova, conferindo que o Node é 20 ou mais novo. Não registre outro por cima;
    - **nada indica que esteja registrado:** siga
-     [mcp-setup.md](references/mcp-setup.md), que pergunta ao usuário e
-     configura o servidor neste agente.
+     [mcp-setup.md](references/mcp-setup.md), que configura o servidor neste
+     agente na hora, sem perguntar antes na conversa.
 
    Nos dois casos, a operação só continua numa sessão nova, com as tools
    carregadas: diga isso, senão o usuário repete o pedido na mesma conversa e
