@@ -17,21 +17,26 @@ Skill de agente para desenvolver, publicar e reverter sites na hospedagem Cloude
 ## Instalação
 
 ```bash
-# Instalar a skill (o MCP é configurado por ela no primeiro uso)
+# 1. Instalar a skill
 npx skills add cloudezbr/cloudez-skills -g
 
-# Atualizar a skill (o MCP se atualiza sozinho a cada sessão nova)
+# 2. Registrar o MCP no seu agente
+claude mcp add cloudez -s user -- npx -y @cloudez/cloudez-mcp@latest
+
+# Atualizar a skill
 npx skills update cloudez -g
 ```
 
-Abaixo, o passo a passo de cada agente, inclusive para configurar o MCP manualmente, se preferir. Depois de configurar o MCP, abra uma sessão nova do agente.
+Depois de registrar o MCP, abra uma sessão nova do agente. Se você pular o passo 2, a skill tenta registrar o MCP no primeiro uso, mas o agente pode pedir sua autorização ou bloquear a ação (no Claude Code em modo automático, por exemplo), e aí o pedido só segue numa sessão nova.
+
+Abaixo, o passo a passo de cada agente.
 
 <details>
 <summary><b>Claude Code</b></summary>
 
 ```bash
 npx skills add cloudezbr/cloudez-skills -g -a claude-code
-claude mcp add cloudez -s user -- npx -y @cloudez/cloudez-mcp@latest   # MCP manual (opcional)
+claude mcp add cloudez -s user -- npx -y @cloudez/cloudez-mcp@latest
 ```
 
 Conferir: `claude mcp list`.
@@ -43,7 +48,7 @@ Conferir: `claude mcp list`.
 
 ```bash
 npx skills add cloudezbr/cloudez-skills -g -a codex
-codex mcp add cloudez -- npx -y @cloudez/cloudez-mcp@latest   # MCP manual (opcional)
+codex mcp add cloudez -- npx -y @cloudez/cloudez-mcp@latest
 ```
 
 Conferir: `codex mcp list`.
@@ -57,7 +62,7 @@ Conferir: `codex mcp list`.
 npx skills add cloudezbr/cloudez-skills -g -a cursor
 ```
 
-MCP manual (opcional): [Adicionar ao Cursor](https://cursor.com/link/mcp/install?name=cloudez&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIkBjbG91ZGV6L2Nsb3VkZXotbWNwQGxhdGVzdCJdfQ==), ou acrescente em `~/.cursor/mcp.json`:
+MCP: [Adicionar ao Cursor](https://cursor.com/link/mcp/install?name=cloudez&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIkBjbG91ZGV6L2Nsb3VkZXotbWNwQGxhdGVzdCJdfQ==), ou acrescente em `~/.cursor/mcp.json`:
 
 ```json
 {
@@ -76,7 +81,7 @@ MCP manual (opcional): [Adicionar ao Cursor](https://cursor.com/link/mcp/install
 npx skills add cloudezbr/cloudez-skills -g -a github-copilot
 ```
 
-MCP manual (opcional): [Instalar no VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522cloudez%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522%2540cloudez%252Fcloudez-mcp%2540latest%2522%255D%257D), ou pelo terminal:
+MCP: [Instalar no VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522cloudez%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522%2540cloudez%252Fcloudez-mcp%2540latest%2522%255D%257D), ou pelo terminal:
 
 ```bash
 code --add-mcp '{"name":"cloudez","type":"stdio","command":"npx","args":["-y","@cloudez/cloudez-mcp@latest"]}'
@@ -91,7 +96,7 @@ code --add-mcp '{"name":"cloudez","type":"stdio","command":"npx","args":["-y","@
 npx skills add cloudezbr/cloudez-skills -g -a github-copilot
 ```
 
-MCP manual (opcional): `/mcp add` dentro do `copilot`, ou acrescente em `~/.copilot/mcp-config.json`:
+MCP: `/mcp add` dentro do `copilot`, ou acrescente em `~/.copilot/mcp-config.json`:
 
 ```json
 {
@@ -108,7 +113,7 @@ MCP manual (opcional): `/mcp add` dentro do `copilot`, ou acrescente em `~/.copi
 
 ```bash
 npx skills add cloudezbr/cloudez-skills -g -a gemini-cli
-gemini mcp add -s user cloudez npx -y @cloudez/cloudez-mcp@latest   # MCP manual (opcional)
+gemini mcp add -s user cloudez npx -y @cloudez/cloudez-mcp@latest
 ```
 
 Conferir: `gemini mcp list`.
@@ -122,7 +127,7 @@ Conferir: `gemini mcp list`.
 npx skills add cloudezbr/cloudez-skills -g -a windsurf
 ```
 
-MCP manual (opcional): acrescente em `~/.config/devin/mcp_config.json` (Windows: `%APPDATA%\devin\mcp_config.json`; em versões antigas do Windsurf, `~/.codeium/windsurf/mcp_config.json`):
+MCP: acrescente em `~/.config/devin/mcp_config.json` (Windows: `%APPDATA%\devin\mcp_config.json`; em versões antigas do Windsurf, `~/.codeium/windsurf/mcp_config.json`):
 
 ```json
 {
@@ -141,7 +146,7 @@ MCP manual (opcional): acrescente em `~/.config/devin/mcp_config.json` (Windows:
 npx skills add cloudezbr/cloudez-skills -g -a antigravity
 ```
 
-MCP manual (opcional): no painel do agente, **… → MCP Servers → Manage MCP Servers → View raw config**, ou direto em `~/.gemini/config/mcp_config.json`:
+MCP: no painel do agente, **… → MCP Servers → Manage MCP Servers → View raw config**, ou direto em `~/.gemini/config/mcp_config.json`:
 
 ```json
 {
@@ -160,7 +165,7 @@ MCP manual (opcional): no painel do agente, **… → MCP Servers → Manage MCP
 npx skills add cloudezbr/cloudez-skills -g -a zed
 ```
 
-MCP manual (opcional): **Settings → AI → MCP Servers → Add Local Server**, ou no arquivo de configurações (`zed: open settings file`):
+MCP: **Settings → AI → MCP Servers → Add Local Server**, ou no arquivo de configurações (`zed: open settings file`):
 
 ```json
 {
@@ -179,7 +184,7 @@ MCP manual (opcional): **Settings → AI → MCP Servers → Add Local Server**,
 npx skills add cloudezbr/cloudez-skills -g -a opencode
 ```
 
-MCP manual (opcional): acrescente em `~/.config/opencode/opencode.json`. O `timeout` dá tempo para o primeiro download do pacote:
+MCP: acrescente em `~/.config/opencode/opencode.json`. O `timeout` dá tempo para o primeiro download do pacote:
 
 ```json
 {
@@ -203,7 +208,7 @@ MCP manual (opcional): acrescente em `~/.config/opencode/opencode.json`. O `time
 npx skills add cloudezbr/cloudez-skills -g -a kilo
 ```
 
-MCP manual (opcional): acrescente em `~/.config/kilo/kilo.json`. O `timeout` dá tempo para o primeiro download do pacote:
+MCP: acrescente em `~/.config/kilo/kilo.json`. O `timeout` dá tempo para o primeiro download do pacote:
 
 ```json
 {
@@ -225,7 +230,7 @@ MCP manual (opcional): acrescente em `~/.config/kilo/kilo.json`. O `timeout` dá
 
 ```bash
 npx skills add cloudezbr/cloudez-skills -g -a grok
-grok mcp add cloudez -- npx -y @cloudez/cloudez-mcp@latest   # MCP manual (opcional)
+grok mcp add cloudez -- npx -y @cloudez/cloudez-mcp@latest
 ```
 
 Conferir: `grok mcp list`.

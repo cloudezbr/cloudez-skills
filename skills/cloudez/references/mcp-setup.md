@@ -10,8 +10,8 @@ sozinho. Sem ele, o agente fica preso na versão guardada no cache.
 
 ## 1. Não pergunte antes: registre
 
-Vá direto à seção 2. Não pergunte na conversa se pode configurar, nem mostre o
-comando antes de tentar. O usuário instalou a skill para usar a Cloudez, e ela
+Siga as seções 2 a 4 sem parar para perguntar. Não pergunte na conversa se pode
+configurar, nem mostre o comando antes de tentar. O usuário instalou a skill para usar a Cloudez, e ela
 não faz nada sem o MCP: o pedido dele já autoriza o registro. Se o agente pedir
 confirmação para rodar o comando ou editar o arquivo, essa é a única pergunta
 que o usuário vê, e basta.
@@ -20,7 +20,19 @@ Perguntar antes na conversa só põe uma segunda confirmação na frente da do
 agente. Foi o que aconteceu num primeiro login: o agente parou para perguntar,
 mostrou o comando que "rodaria" e não configurou nada.
 
-## 2. Registrar
+## 2. Conferir se já está registrado
+
+Antes de registrar, veja se o agente já tem um servidor `cloudez`: pelo comando
+de listagem dele, quando houver (`claude mcp get cloudez`, `codex mcp list`,
+`gemini mcp list`), ou lendo o arquivo de configuração indicado na seção 3.
+
+- **Registrado com `npx -y @cloudez/cloudez-mcp@latest`:** ele existe e só não
+  carregou nesta sessão. Não registre de novo nem remova; vá para a seção 6.
+- **Registrado com outro comando:** corrija o comando dessa entrada, sem criar
+  uma segunda, e siga para a seção 4.
+- **Não registrado:** siga para a seção 3.
+
+## 3. Registrar
 
 Use o jeito do agente em que você está rodando. Todos registram para o usuário
 inteiro, e não só para este projeto: a skill está instalada para todos os
@@ -93,21 +105,39 @@ um servidor MCP local (stdio) para o usuário, com o nome `cloudez` e o comando
 
 Se o comando responder que já existe um servidor `cloudez`, ele já está
 registrado e só não carregou nesta sessão: não registre de novo nem remova o
-que existe. Vá para a seção 4.
+que existe. Vá para a seção 6.
 
-## 3. Se não conseguir registrar
+## 4. Conferir o registro
+
+Só diga que o servidor foi configurado depois de conferir, do mesmo jeito da
+seção 2, que a entrada `cloudez` existe com o comando
+`npx -y @cloudez/cloudez-mcp@latest`. O comando de registro ter voltado sem erro
+não basta.
+
+Na primeira vez, a listagem pode mostrar o servidor como falho ou desconectado
+enquanto o `npx` baixa o pacote. O que se confere aqui é a entrada existir, e não
+a conexão. Se a entrada não aparece, siga a seção 5.
+
+## 5. Se não conseguir registrar
 
 Se o usuário recusou a confirmação do agente, ou se você não tem permissão para
-rodar o comando ou editar o arquivo, não tente de novo: mostre o comando ou o
-trecho de JSON exato da seção 2 e peça para ele aplicar. É o mesmo registro; só
-muda quem executa.
+rodar o comando ou editar o arquivo, não tente de novo. Diga que o registro
+precisa da autorização dele, mostre o comando ou o trecho de JSON exato da seção
+3 e peça para ele aplicar. É o mesmo registro; só muda quem executa.
 
-## 4. Depois de registrar
+Vale também quando o próprio agente bloqueou a ação, por exemplo num modo
+automático que não deixa o agente mudar a própria configuração. Não contorne o
+bloqueio por outro caminho, como editar à mão o arquivo de configuração no lugar
+do comando: o bloqueio é uma proteção do agente, e só o usuário decide passar
+por ela.
+
+## 6. Depois de registrar
 
 A maioria dos agentes só carrega um servidor MCP novo numa sessão nova. Diga ao
 usuário:
 
-1. que o servidor da Cloudez foi configurado (ou já estava);
+1. que o servidor da Cloudez foi configurado, ou já estava, conforme a
+   conferência da seção 2 ou da 4;
 2. que é preciso abrir uma sessão nova (ou reconectar os servidores MCP, se o
    agente permitir) e repetir o pedido;
 3. que, na primeira vez, o servidor pode aparecer como falho por alguns
