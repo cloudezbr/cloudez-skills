@@ -87,9 +87,10 @@ que ninguém pediu, e enterra a única frase que importa: você está esperando 
 token.
 
 O "me avise quando tiver copiado" acima pressupõe que **você** vai capturar o
-token pelo clipboard (passo 2.1), que é o caso comum. Decida o caminho do passo 2
-**antes** de escrever a mensagem: se o 2.1 não estiver disponível, quem executa é
-o usuário, e a mensagem vira esta:
+token pelo clipboard (passos 2.1 ou 2.2), que é o caso comum. Decida o caminho do
+passo 2 **antes** de escrever a mensagem: com a tool `cloudez_login_from_clipboard`
+disponível, a mensagem é a de cima. Sem ela e sem como montar o pipe do 2.2, quem
+executa é o usuário, e a mensagem vira esta:
 
 ```
 Abra: https://<panel_host>/account?tab=token
@@ -252,15 +253,46 @@ está autenticado.
 A razão de cada trava daqui em diante é a mesma: **o token não passa pelo seu
 contexto em nenhum dos caminhos.**
 
-Os comandos abaixo usam `<skill>`, a pasta desta skill (a que tem o `SKILL.md`).
-Troque pelo caminho absoluto e mantenha as aspas: no Windows, a pasta do usuário
-costuma ter espaço no nome. São dois caminhos, nesta ordem.
+São três caminhos, nesta ordem. Em todos, **espere o usuário dizer que copiou**
+antes de ler o clipboard: ler antes é ler o que mais ele tiver copiado, e esse
+conteúdo iria à API da Cloudez como candidato a token.
 
-### 2.1. Pelo clipboard, executado por você
+### 2.1. Pela tool `cloudez_login_from_clipboard`
 
-É o caminho melhor: o token vai do clipboard direto para o script, sem passar
-pela conversa, e **quem executa é você**. Monte o comando pelo sistema
-operacional:
+É o caminho principal. A tool lê o clipboard no processo do MCP, confere o token
+com a API e o grava, sem ele passar pela conversa e sem comando no shell. Por
+rodar fora do seu shell, ela funciona mesmo quando o agente executa comandos numa
+sandbox que não deixa ler o clipboard ou gravar fora do projeto
+([por quê](#por-que-a-tool-vem-antes-do-pipe)).
+
+Peça só uma coisa ao usuário: que copie o token e avise. Confirmado, chame a tool
+e leia o retorno:
+
+- **`authenticated: true`:** pronto. Siga para o passo 3.
+- **`clipboard_empty` ou `clipboard_not_token`:** o clipboard tinha outra coisa, ou
+  nada. Peça para ele copiar de novo só o token e chame mais uma vez; se falhar de
+  novo, vá para o 2.3.
+- **`token_invalid`:** a Cloudez recusou o token. Ele gera outro na mesma página do
+  passo 1, copia, e você chama de novo.
+- **`clipboard_unavailable` ou `token_write_failed`:** não há como fazer por aqui.
+  Vá direto para o 2.3, sem tentar o 2.2: o pipe esbarraria no mesmo limite.
+
+Sem a tool na lista (um MCP de versão antiga), siga o 2.2.
+
+#### Por que a tool vem antes do pipe
+
+O pipe do 2.2 roda no seu shell, e há agentes que executam todo comando numa
+sandbox. Num teste real, num agente assim no Windows, o `Get-Clipboard` leu o
+token e a gravação falhou com `EPERM`: a sandbox só deixava escrever na pasta do
+projeto, e o token mora em `~/.cloudez`. O MCP é um processo à parte, e nesse mesmo teste respondeu
+normalmente.
+
+### 2.2. Pelo pipe no shell, executado por você
+
+Só quando a tool do 2.1 não existe. Os comandos usam `<skill>`, a pasta desta
+skill (a que tem o `SKILL.md`). Troque pelo caminho absoluto e mantenha as aspas:
+no Windows, a pasta do usuário costuma ter espaço no nome. Monte o comando pelo
+sistema operacional:
 
 - **macOS:**
   `pbpaste | node "<skill>/scripts/cloudez-login" --stdin`
@@ -275,38 +307,32 @@ operacional:
 
   Confira antes, numa chamada só, com
   `command -v wl-paste xclip xsel powershell.exe`. Isso só lista os que existem e
-  não lê o clipboard. Sem nenhum deles, vá para o 2.2.
+  não lê o clipboard. Sem nenhum deles, vá para o 2.3.
 
 Só vale quando você roda na mesma máquina que o usuário e tem um shell para
-executar. Num sandbox remoto, o clipboard lido não é o dele: vá para o 2.2.
+executar. Num sandbox remoto, o clipboard lido não é o dele: vá para o 2.3.
 
 Se o `cloudez_auth_status` trouxe `clipboard_command`, é o mesmo pipe já montado
 pelo MCP, apontando para a cópia do script que ele encontrou. Pode usá-lo como
 veio, mas prefira o montado a partir de `<skill>`, que é a cópia que acompanha
 estas instruções.
 
-Peça só uma coisa ao usuário: que copie o token e avise. Nada além disso.
-
 **Não mostre o comando a ele.** Exibir o `pbpaste | ... --stdin` faz parecer que
 ele é que deve rodá-lo, e aí ou ele executa sem precisar, ou fica esperando para
 ver quem vai primeiro. A instrução tem de terminar em "me avise quando tiver
 copiado o token" e mais nada — o pipe é assunto seu.
 
-**Espere a confirmação** antes de rodar. Ler o clipboard antes é ler o clipboard
-dele sem motivo — e se houver outra coisa lá, esse conteúdo vai para a API da
-Cloudez como candidato a token.
-
 Confirmado, rode o comando como montado, sem reescrever o caminho nem acrescentar
 nada ao pipe. Leia o JSON: `invalid_token` ou `empty_token` quase sempre é o
 clipboard com outra coisa, ou vazio. Peça para ele copiar de novo só o token e
 rode uma vez mais; se falhar de novo, ou se o comando nem chegar a rodar, vá para
-o 2.2.
+o 2.3.
 
-### 2.2. No terminal do usuário
+### 2.3. No terminal do usuário
 
-Sem clipboard disponível, ou se o 2.1 falhar, quem roda é o usuário, no terminal
-dele. O script pede o token num prompt que não ecoa. Mostre o comando com o
-caminho absoluto já trocado:
+Sem clipboard disponível, ou se o 2.1 e o 2.2 falharem, quem roda é o usuário,
+no terminal dele. O script pede o token num prompt que não ecoa. Mostre o
+comando com o caminho absoluto já trocado:
 
 ```
 node "<caminho absoluto da skill>/scripts/cloudez-login"
@@ -326,7 +352,7 @@ com `node` e o caminho absoluto.
 **Nunca monte o pipe com o token.** `echo "<token>" | node .../cloudez-login --stdin`
 só é possível se você conhece o token — e se conhece, ele já vazou para o
 contexto e para o transcript. O `--stdin` é seguro porque quem executa não vê o
-valor: use o clipboard do passo 2.1, um arquivo, ou `$CLOUDEZ_TOKEN`, nunca um
+valor: use o clipboard do passo 2.2, um arquivo, ou `$CLOUDEZ_TOKEN`, nunca um
 literal.
 
 O token vem do painel da Cloudez — é a única forma de autenticar quem já tem
@@ -344,8 +370,9 @@ neste fluxo. Se ele oferecer, recuse e siga para o token.
 
 ## 3. Confirmar
 
-Depois que o script rodar (por você no 2.1, ou por ele no 2.2, quando disser que
-fez), chame `cloudez_auth_status` de novo. O MCP relê o token a cada chamada,
+Com o 2.1, o retorno da tool já é a confirmação: não chame mais nada. Depois que
+o script rodar (por você no 2.2, ou por ele no 2.3, quando disser que fez), chame
+`cloudez_auth_status` de novo. O MCP relê o token a cada chamada,
 então não é preciso reiniciar nada. Se continuar falhando:
 
 - `authenticated: false` com `message` sobre recusa — a Cloudez rejeitou o token.

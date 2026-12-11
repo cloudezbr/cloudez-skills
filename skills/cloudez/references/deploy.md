@@ -333,6 +333,14 @@ Falha aqui é quase sempre SSH: chave não configurada, host desconhecido,
 permissão. O campo `logs` do erro traz a saída do `tar` e do `ssh`. Chave ausente
 é coisa que só o usuário resolve — reporte e pare, não tente contornar.
 
+**Antes, descarte a sandbox.** Se você executa comandos numa sandbox, o erro
+pode ser dela, e não do SSH: `logs` com `Could not resolve hostname` ou
+`Temporary failure in name resolution` é falta de rede, e `state_write_failed`
+com `Read-only file system` ou `EPERM` é a gravação em `~/.cloudez` barrada.
+Nesses casos, não repita o comando como está nem mude variável ou caminho para
+fugir do limite: peça permissão para executar **este mesmo comando** fora da
+sandbox e rode de novo, igual ([A18](deploy-porques.md#a18)).
+
 **Uma exceção, antes de reportar chave ausente.** Se a chave desta máquina
 acabou de ser autorizada — por [setup.md](setup.md) ou pelo painel —, um `Permission
 denied (publickey)` é esperado: a conta registra a autorização na hora, mas

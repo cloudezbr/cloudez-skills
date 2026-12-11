@@ -31,6 +31,10 @@ todas.
   (`claude` na API) recebe deploy por esta skill; os de outro tipo (WordPress,
   html) passam antes pela conversão. "Claude" é só o nome desse tipo de site na
   Cloudez: vale para qualquer agente e qualquer modelo, e não exige o Claude.
+- **Domínio**: a zona DNS, na aba Domínios do painel. Existe sem site nenhum, e
+  ter o domínio na conta não quer dizer que há um site com ele. A busca desta
+  skill é por **site**: sem resultado, diga "nenhum site com esse domínio", e
+  nunca "não encontrei o domínio".
 - **Environment**: uma chave dentro de `cloudez:` no `.cloudez.yaml` do projeto
   (`staging`, `production`...), cada uma apontando para um site.
 - **Release**: um diretório em `<root>/releases/<release_id>` no servidor. O
