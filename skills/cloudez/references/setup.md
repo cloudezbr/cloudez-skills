@@ -111,6 +111,13 @@ convergir.
   No segundo, pergunte se ele quer criar um site novo ali. Se sim, vá para
   "Criar o site", abaixo. Se não, **encerre**.
 
+Fale sempre em **site**: "não há nenhum site com `<domínio>` na sua conta", e
+nunca "não encontrei `<domínio>`". O domínio pode estar na aba Domínios do
+painel sem site nenhum, e a frase ambígua faz o usuário responder "mas ele
+existe". Se ele responder isso, o domínio está cadastrado e o site é que falta:
+diga isso e ofereça criar o site com ele, sem procurar de novo nem perguntar
+por outro painel ou conta.
+
 Se o retorno trouxer `truncated`, repasse: a busca veio incompleta, e um domínio
 ausente dela ainda pode existir na conta.
 
