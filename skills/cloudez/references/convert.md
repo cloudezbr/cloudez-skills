@@ -134,7 +134,11 @@ WordPress, o dump do banco fica em `.cloudez/db/dump.sql.gz`, e o `cloudez-pull`
 garante `.cloudez/db/` no `.gitignore`, que é o que o mantém fora do deploy.
 
 - **`transfer_failed`**: o que chegou ficou no diretório. Mostre o `logs`, e só
-  repita com o usuário de acordo em esvaziar o diretório.
+  repita com o usuário de acordo em esvaziar o diretório. Com `Could not resolve
+  hostname` ou `Temporary failure in name resolution` no `logs`, e você
+  executando comandos numa sandbox, o que faltou foi rede: nada chegou, e o
+  caminho é pedir permissão para executar o mesmo comando fora dela
+  ([A18](deploy-porques.md#a18)).
 - **`database_dump_failed`**: os arquivos chegaram e o banco não. Mostre o
   `logs` e diga que o WordPress local não abre sem ele.
 

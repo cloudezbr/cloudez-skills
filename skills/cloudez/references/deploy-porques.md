@@ -263,3 +263,26 @@ tipo. Isso se descobre com o domínio e uma leitura, então o deploy pergunta o
 domínio e encaminha — site novo vai para o setup, que o cria; site de outro tipo
 vai para a conversão; site pronto vai para o setup só para criar a config. O que
 falta no projeto aparece depois, no passo em que importa.
+
+<a id="a18"></a>
+
+### A18 — Por que, numa sandbox, se pede permissão em vez de tentar de novo
+
+Há agentes que executam todo comando numa sandbox: sem rede e gravando só na
+pasta do projeto. O `cloudez-sync` esbarra nas duas coisas, em sequência. Medido
+num desses agentes, no Linux, com o comando de teste da própria sandbox: o DNS
+não resolve (`Temporary failure in name resolution`), e gravar em
+`~/.cloudez/state` dá `Read-only file system`. Liberada a rede, a conexão na
+porta 22 passa. **Não verificado** num deploy real do começo ao fim.
+
+Repetir não resolve: o `transfer_failed` vem com `retryable: true`, porque a
+causa comum é rede instável ou chave recém-autorizada, e o modelo tenderia a
+insistir num limite que não muda. Pior é a falha em duas etapas: com rede e sem
+gravação fora do projeto, os bytes chegam ao servidor e o estado não avança para
+`uploaded`, então o `finalize` não segue, embora a release já esteja lá.
+
+E contornar quebra o deploy. A saída que parece óbvia é apontar
+`CLOUDEZ_STATE_DIR` para dentro do projeto, mas o MCP, que é outro processo, lê o
+estado do lugar de sempre e não encontraria o `uploaded`. Rodar o mesmo comando
+fora da sandbox, com a permissão do usuário, é o único caminho em que o
+transporte e o MCP continuam vendo o mesmo estado.
