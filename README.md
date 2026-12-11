@@ -21,7 +21,7 @@ Skill de agente para desenvolver, publicar e reverter sites na hospedagem Cloude
 npx skills add cloudezbr/cloudez-skills -g
 
 # 2. Registrar o MCP no seu agente
-claude mcp add cloudez -s user -- npx -y @cloudez/cloudez-mcp@latest
+npx add-mcp "npx -y @cloudez/cloudez-mcp@latest" --name cloudez -g
 
 # Atualizar a skill
 npx skills update cloudez -g
