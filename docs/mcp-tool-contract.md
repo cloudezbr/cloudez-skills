@@ -1485,7 +1485,7 @@ tê-lo gasto.
 
 Pedido de contratação **paga**, e ausência de `trial_ia_plan_id` (revenda sem
 plano trial configurado), levam ao mesmo lugar — não há tool: a contratação é
-manual, em `<panel_host>/clouds/create` (ver §3.27).
+manual, em `<panel_host>/clouds/create` (ver §3.28).
 
 ---
 
@@ -1558,7 +1558,7 @@ quem chama a rodá-la uma vez por conta — no cadastro, ou no
 só para o cadastro: o limite de um trial por conta é da Cloudez, que recusa o
 segundo com `trial_already_exists` (abaixo). **Não é resposta para
 "contratar um cloud" sem adjetivo**: contratação paga não tem tool, de
-propósito (§3.27) — é dinheiro de verdade e escolha de plano do usuário, não
+propósito (§3.28) — é dinheiro de verdade e escolha de plano do usuário, não
 algo que se decida por ele. A orientação nesse caso é sempre a mesma, manual:
 abrir `<panel_host>/clouds/create` no painel.
 
@@ -2031,7 +2031,62 @@ do macOS e em `dash` com as ferramentas GNU.
 
 ---
 
-### 3.27 Fora do escopo, por enquanto
+### 3.27 `cloudez_login_from_clipboard` — **mutating** (arquivo do token)
+
+Login de quem já tem conta: lê o token da área de transferência desta máquina,
+confere com a API e o grava em `~/.cloudez/token`. Chamada **depois** de o
+usuário gerar o token no painel (`https://<panel_host>/account?tab=token`),
+copiar e avisar, e só então: ler antes é ler o que mais ele tiver copiado.
+
+```jsonc
+// input
+{ "type": "object", "properties": {}, "additionalProperties": false }
+```
+
+```jsonc
+// output
+{
+  "authenticated": true,
+  "source": "file",                  // "env" quando CLOUDEZ_TOKEN tem precedência
+  "token_file": "/home/u/.cloudez/token",
+  "verified": true,                  // false: a API não respondeu, e o token foi salvo como está
+  "panel_host": "cloud.configr.com", // quando conhecido, como em §3.1
+  "warning": "..."                   // só com verified: false ou source: env
+}
+```
+
+**Por que é tool, e não o pipe do `cloudez-login`.** O pipe roda no shell do
+agente, e uma sandbox pode barrar ali a leitura da área de transferência, a rede
+ou a escrita em `~/.cloudez`. Foi o que aconteceu no Codex no Windows: o
+`Get-Clipboard` leu o token, e a gravação falhou com `EPERM`, porque a sandbox
+só deixa escrever na pasta do projeto. A tool roda no processo do MCP, que
+nesse mesmo teste gravou `~/.cloudez/panel_host` pelo `cloudez_panel_info`.
+
+**O token não passa pela conversa:** não há argumento (ele ficaria no
+transcript), e nenhum retorno, erro ou `hint` traz o valor lido.
+
+**Leitores**, tentados em ordem até um responder: `pbpaste` no macOS,
+`powershell.exe Get-Clipboard` no Windows, e no Linux `wl-paste`, `xclip`,
+`xsel` e, no WSL, o `powershell.exe` do Windows. Leitor ausente é pulado;
+leitor que falha passa a vez ao seguinte.
+
+**Antes de ir à API**, recusa área de transferência vazia, conteúdo com espaço
+e conteúdo acima de 4 KB: nada disso é token, e não sai da máquina. Grava,
+valida e, com a recusa da Cloudez, devolve o token anterior ao arquivo, pelo
+mesmo `saveToken` do cadastro (§3.16).
+
+**Erros próprios:** `clipboard_unavailable` (nenhum leitor funcionou; o login
+segue pelo `cloudez-login` no terminal), `clipboard_empty`,
+`clipboard_not_token`, `token_invalid` (a Cloudez recusou o token copiado) e
+`token_write_failed`.
+
+**Não verificado de verdade:** os leitores do Linux e o do Windows nativo. A
+suíte do `cloudez-mcp` cobre a ordem, a recusa e a gravação com leitores falsos,
+no Linux e no macOS do CI.
+
+---
+
+### 3.28 Fora do escopo, por enquanto
 
 Uma tool saiu desta proposta junto com a feature correspondente do plugin. Fica
 registrada para não ser redescoberta do zero:
@@ -2129,6 +2184,10 @@ Códigos previstos:
 | `source_not_found` | não | não há arquivos do site no servidor (`cloudez_begin_pull`), ou nenhum `wp-config.php` no `www` nem nos `bkp-*` (`cloudez_prepare_wordpress`) |
 | `remote_path_unsafe` | não | o servidor devolveu um caminho fora do alfabeto que pode ir num comando remoto; nada foi gravado |
 | `pull_not_found` | não | `pull_id` desconhecido ou fora do formato, no estado local |
+| `clipboard_unavailable` | não | nenhum leitor de área de transferência funcionou; o login segue pelo `cloudez-login` no terminal |
+| `clipboard_empty` | não | a área de transferência estava vazia; peça para copiar o token e chame de novo |
+| `clipboard_not_token` | não | o conteúdo copiado não tem forma de token e não foi à API |
+| `token_write_failed` | não | o arquivo do token não pôde ser escrito; nada foi salvo |
 O campo `retryable` importa: sem ele o modelo ou desiste de erro transitório ou
 insiste em erro permanente.
 
